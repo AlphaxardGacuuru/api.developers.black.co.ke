@@ -56,8 +56,20 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'terms_accepted_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Whether the user has accepted the current Terms of Service and
+     * Privacy Policy (see config/legal.php). Accounts made before the terms
+     * existed, or by an admin, have no acceptance date.
+     */
+    public function hasAcceptedCurrentTerms(): bool
+    {
+        return $this->terms_accepted_at !== null
+            && $this->terms_accepted_at->gte(config('legal.terms_updated_at'));
     }
 
     /**

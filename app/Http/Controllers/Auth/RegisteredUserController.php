@@ -25,12 +25,17 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'terms' => 'accepted',
+        ], [
+            'terms.accepted' => 'Please accept the Terms of Service and Privacy Policy to continue.',
         ]);
 
-        $user = User::create([
+        // terms_accepted_at isn't fillable, so only this endpoint can set it.
+        $user = User::forceCreate([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->string('password')),
+            'terms_accepted_at' => now(),
         ]);
 
         event(new Registered($user));

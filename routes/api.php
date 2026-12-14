@@ -7,6 +7,7 @@ use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
+use App\Http\Controllers\TermsAcceptanceController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -22,6 +23,8 @@ Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
             ->allows('viewTelescope'),
         'can_view_pulse' => Gate::forUser($user)
             ->allows('viewPulse'),
+        // Existing and admin-created accounts are asked to accept the terms.
+        'mustAcceptTerms' => ! $user->hasAcceptedCurrentTerms(),
     ];
 });
 
@@ -47,6 +50,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
         ->name('profile.destroy');
     Route::put('/settings/password', [SecurityController::class, 'update'])
         ->name('password.update');
+
+    Route::post('/terms/accept', [TermsAcceptanceController::class, 'store'])
+        ->name('terms.accept');
 });
 
 Route::get('/invoices/{id}/preview', [InvoiceController::class, 'previewPdf']);
