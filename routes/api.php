@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeductionController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\RecurringInvoiceController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\TermsAcceptanceController;
@@ -34,6 +35,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::resources([
         'users' => UserController::class,
         'invoices' => InvoiceController::class,
+        'recurring-invoices' => RecurringInvoiceController::class,
         'payments' => PaymentController::class,
         'credit-notes' => CreditNoteController::class,
         'deductions' => DeductionController::class
